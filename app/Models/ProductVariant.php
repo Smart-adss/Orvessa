@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,6 +14,7 @@ class ProductVariant extends Model
         'color_en',
         'color_ar',
         'color_hex',
+        'image_path',
         'size',
         'stock',
         'price_override',
@@ -55,5 +57,10 @@ class ProductVariant extends Model
     public function inStock(): bool
     {
         return $this->is_active && $this->stock > 0;
+    }
+
+    public function imageUrl(): ?string
+    {
+        return Media::url($this->image_path);
     }
 }

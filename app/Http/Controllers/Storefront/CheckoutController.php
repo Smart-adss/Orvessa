@@ -27,12 +27,15 @@ class CheckoutController extends Controller
         $zones = ShippingZone::query()->where('is_active', true)->orderBy('sort_order')->get();
         $totals = $this->checkout->totals();
         $user = auth()->user();
+        $defaultAddress = $user?->addresses()->where('is_default', true)->first()
+            ?? $user?->addresses()->latest()->first();
 
         return view('storefront.checkout', [
             'items' => $this->cart->items(),
             'zones' => $zones,
             'totals' => $totals,
             'user' => $user,
+            'defaultAddress' => $defaultAddress,
         ]);
     }
 

@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Mail\OrderPlacedMail;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PromoCode;
 use App\Models\ShippingZone;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class CheckoutService
@@ -104,7 +106,11 @@ class CheckoutService
             $this->cart->clear();
             $this->cart->setPromo(null);
 
-            return $order->load('items');
+            $order->load('items');
+
+            Mail::to($order->customer_email)->send(new OrderPlacedMail($order));
+
+            return $order;
         });
     }
 }

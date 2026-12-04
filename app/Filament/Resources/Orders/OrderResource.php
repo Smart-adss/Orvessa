@@ -7,12 +7,14 @@ use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Models\Order;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -72,7 +74,15 @@ class OrderResource extends Resource
             ->columns([
                 TextColumn::make('number')->searchable()->sortable(),
                 TextColumn::make('customer_name')->searchable(),
-                TextColumn::make('status')->badge(),
+                TextColumn::make('status')->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'confirmed' => 'info',
+                        'shipped' => 'primary',
+                        'delivered' => 'success',
+                        'cancelled' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('total')->money('EGP'),
                 TextColumn::make('governorate'),
                 TextColumn::make('created_at')->dateTime()->sortable(),
@@ -87,7 +97,39 @@ class OrderResource extends Resource
                     'cancelled' => 'Cancelled',
                 ]),
             ])
-            ->recordActions([EditAction::make()])
+            ->recordActions([
+                EditAction::make(),
+                Action::make('confirm')
+                    ->label('Confirm')
+                    ->visible(fn (Order $record) => $record->status === 'pending')
+                    ->action(function (Order $record) {
+                        $record->markStatus('confirmed');
+                        Notification::make()->title('Order confirmed')->success()->send();
+                    }),
+                Action::make('ship')
+                    ->label('Ship')
+                    ->visible(fn (Order $record) => $record->status === 'confirmed')
+                    ->action(function (Order $record) {
+                        $record->markStatus('shipped');
+                        Notification::make()->title('Order shipped')->success()->send();
+                    }),
+                Action::make('deliver')
+                    ->label('Deliver')
+                    ->visible(fn (Order $record) => $record->status === 'shipped')
+                    ->action(function (Order $record) {
+                        $record->markStatus('delivered');
+                        Notification::make()->title('Order delivered')->success()->send();
+                    }),
+                Action::make('cancel')
+                    ->label('Cancel')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn (Order $record) => ! in_array($record->status, ['delivered', 'cancelled'], true))
+                    ->action(function (Order $record) {
+                        $record->markStatus('cancelled');
+                        Notification::make()->title('Order cancelled')->success()->send();
+                    }),
+            ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }
 

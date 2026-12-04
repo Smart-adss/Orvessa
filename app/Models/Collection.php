@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -32,6 +33,11 @@ class Collection extends Model
         return $this->belongsToMany(Product::class)
             ->withPivot('sort_order')
             ->orderByPivot('sort_order');
+    }
+
+    public function imageUrl(): ?string
+    {
+        return Media::url($this->image_path);
     }
 
     public function localizedName(?string $locale = null): string

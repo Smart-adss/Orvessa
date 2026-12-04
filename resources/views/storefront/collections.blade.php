@@ -8,8 +8,8 @@
     <div class="mt-12 grid gap-8 md:grid-cols-2">
         @foreach ($collections as $collection)
             <a href="{{ route('collections.show', $collection->slug) }}" class="group relative block overflow-hidden bg-cream min-h-[420px]">
-                @if ($collection->image_path)
-                    <img src="{{ str_starts_with($collection->image_path, '/') ? $collection->image_path : Storage::url($collection->image_path) }}"
+                @if ($collection->imageUrl())
+                    <img src="{{ $collection->imageUrl() }}"
                          alt="{{ $collection->localizedName() }}"
                          class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]">
                 @else

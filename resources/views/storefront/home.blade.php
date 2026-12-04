@@ -6,14 +6,14 @@
 @section('content')
 <section class="relative min-h-[88vh] overflow-hidden bg-espresso text-ivory">
     <img
-        src="{{ $hero?->imageUrl() ?: '/brand/orvessa-brand-board.jpg' }}"
+        src="{{ $hero?->imageUrl() ?: asset('brand/orvessa-brand-board.jpg') }}"
         alt="ORVESSA"
         class="absolute inset-0 h-full w-full object-cover editorial-slow opacity-70"
     >
     <div class="absolute inset-0 bg-gradient-to-t from-espresso/70 via-espresso/25 to-espresso/10"></div>
     <div class="relative mx-auto flex min-h-[88vh] max-w-7xl flex-col items-center justify-center px-4 text-center">
-        <p class="editorial-rise text-[10px] uppercase tracking-nav text-ivory/80">ORVESSA</p>
-        <h1 class="editorial-rise mt-5 font-display text-4xl sm:text-6xl md:text-7xl tracking-brand">
+        <img src="{{ asset('brand/orvessa-logo-stacked.jpg') }}" alt="" class="editorial-rise h-16 w-auto object-contain opacity-95 mix-blend-lighten brightness-125">
+        <h1 class="editorial-rise mt-6 font-display text-4xl sm:text-6xl md:text-7xl tracking-brand">
             {{ $hero?->localizedTitle() ?: 'ORVESSA' }}
         </h1>
         <p class="editorial-rise mt-6 max-w-md text-sm text-ivory/85 leading-relaxed" style="animation-delay:.15s">
@@ -35,8 +35,8 @@
         @foreach ($categories as $category)
             <a href="{{ route('catalog.category', $category->slug) }}" class="group">
                 <div class="aspect-[3/4] overflow-hidden bg-cream">
-                    @if ($category->image_path)
-                        <img src="{{ str_starts_with($category->image_path, '/') ? $category->image_path : Storage::url($category->image_path) }}"
+                    @if ($category->imageUrl())
+                        <img src="{{ $category->imageUrl() }}"
                              alt="{{ $category->localizedName() }}"
                              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">
                     @else

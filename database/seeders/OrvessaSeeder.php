@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\ContentBlock;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -63,7 +64,7 @@ class OrvessaSeeder extends Seeder
                     'description_en' => 'Quiet luxury '.$row['name_en'].' for the modern wardrobe.',
                     'description_ar' => 'قطع فاخرة هادئة من '.$row['name_ar'].'.',
                     'nav_key' => $row['nav_key'],
-                    'image_path' => '/storage/'.$row['image'],
+                    'image_path' => $row['image'],
                     'sort_order' => $i + 1,
                     'is_active' => true,
                 ],
@@ -77,7 +78,7 @@ class OrvessaSeeder extends Seeder
                 'name_ar' => 'الأساسيات',
                 'description_en' => 'Timeless pieces in Soft Ivory, Warm Taupe, and Deep Espresso.',
                 'description_ar' => 'قطع خالدة بألوان العاج والرمادي الدافئ والإسبريسو.',
-                'image_path' => '/storage/products/collection-essentials.svg',
+                'image_path' => 'products/collection-essentials.svg',
                 'is_featured' => true,
                 'is_active' => true,
                 'sort_order' => 1,
@@ -91,7 +92,7 @@ class OrvessaSeeder extends Seeder
                 'name_ar' => 'مختارات المساء',
                 'description_en' => 'Refined silhouettes for dusk gatherings.',
                 'description_ar' => 'قصات راقية لأمسيات خاصة.',
-                'image_path' => '/storage/products/collection-evening.svg',
+                'image_path' => 'products/collection-evening.svg',
                 'is_featured' => true,
                 'is_active' => true,
                 'sort_order' => 2,
@@ -225,6 +226,13 @@ class OrvessaSeeder extends Seeder
             ],
         );
 
+        $contentDir = storage_path('app/public/content');
+        File::ensureDirectoryExists($contentDir);
+        $heroSource = public_path('brand/orvessa-brand-board.jpg');
+        if (File::exists($heroSource)) {
+            File::copy($heroSource, $contentDir.'/home-hero.jpg');
+        }
+
         ContentBlock::query()->updateOrCreate(
             ['key' => 'home_hero'],
             [
@@ -236,11 +244,52 @@ class OrvessaSeeder extends Seeder
                 'cta_label_en' => 'Shop Now',
                 'cta_label_ar' => 'تسوقي الآن',
                 'cta_url' => '/new-in',
-                'image_path' => '/brand/orvessa-brand-board.jpg',
+                'image_path' => File::exists($contentDir.'/home-hero.jpg') ? 'content/home-hero.jpg' : null,
                 'is_active' => true,
                 'sort_order' => 1,
             ],
         );
+
+        $pages = [
+            [
+                'slug' => 'about',
+                'title_en' => 'About ORVESSA',
+                'title_ar' => 'عن ORVESSA',
+                'body_en' => "ORVESSA is a quiet luxury womenswear house designed for Egypt.\n\nWe craft contemporary silhouettes in Soft Ivory, Deep Espresso, Warm Taupe, Muted Olive, and Antique Champagne — pieces meant to feel timeless, exclusive, and effortless.",
+                'body_ar' => "ORVESSA دار أزياء نسائية فاخرة هادئة صُممت لمصر.\n\nنصمم قصات معاصرة بألوان العاج والإسبريسو والرمادي الدافئ والزيتوني الخافت والشمبانيا العتيقة — قطع خالدة وحصرية وسهلة الارتداء.",
+            ],
+            [
+                'slug' => 'contact',
+                'title_en' => 'Contact',
+                'title_ar' => 'تواصلي معنا',
+                'body_en' => "Email: hello@orvessa.com\nPhone: +20 100 000 0000\n\nClient care hours: Sunday–Thursday, 10:00–18:00 Cairo time.",
+                'body_ar' => "البريد: hello@orvessa.com\nالهاتف: +20 100 000 0000\n\nساعات خدمة العملاء: الأحد–الخميس، 10:00–18:00 بتوقيت القاهرة.",
+            ],
+            [
+                'slug' => 'shipping-returns',
+                'title_en' => 'Shipping & Returns',
+                'title_ar' => 'الشحن والإرجاع',
+                'body_en' => "We ship within Egypt only. Delivery fees vary by governorate and are calculated at checkout.\n\nCash on Delivery is available nationwide in Egypt.\n\nReturns are accepted within 14 days for unworn items with tags attached. Contact client care to start a return.",
+                'body_ar' => "الشحن داخل مصر فقط. تختلف رسوم التوصيل حسب المحافظة وتُحسب عند إتمام الطلب.\n\nالدفع عند الاستلام متاح في جميع أنحاء مصر.\n\nيمكن الإرجاع خلال 14 يوماً للمنتجات غير المستخدمة مع البطاقات. تواصلي مع خدمة العملاء لبدء الإرجاع.",
+            ],
+            [
+                'slug' => 'privacy',
+                'title_en' => 'Privacy',
+                'title_ar' => 'الخصوصية',
+                'body_en' => "ORVESSA collects only the information needed to fulfill your orders and improve your experience.\n\nWe never sell personal data. Contact hello@orvessa.com for privacy requests.",
+                'body_ar' => "تجمع ORVESSA فقط المعلومات اللازمة لتنفيذ طلباتك وتحسين تجربتك.\n\nلا نبيع البيانات الشخصية. راسلينا على hello@orvessa.com لطلبات الخصوصية.",
+            ],
+        ];
+
+        foreach ($pages as $page) {
+            Page::query()->updateOrCreate(
+                ['slug' => $page['slug']],
+                [
+                    ...$page,
+                    'is_published' => true,
+                ],
+            );
+        }
 
         Setting::setValue('store_name', 'ORVESSA');
         Setting::setValue('currency', 'EGP');

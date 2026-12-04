@@ -8,6 +8,10 @@
         <div>
             <h1 class="font-display text-3xl tracking-wide">{{ __('Account') }}</h1>
             <p class="mt-2 text-sm text-olive">{{ $user->name }} · {{ $user->email }}</p>
+            <div class="mt-4 flex flex-wrap gap-4 text-[11px] uppercase tracking-nav">
+                <a href="{{ route('account.profile') }}" class="underline">{{ __('Profile') }}</a>
+                <a href="{{ route('wishlist.index') }}" class="underline">{{ __('Wishlist') }}</a>
+            </div>
         </div>
         <form method="post" action="{{ route('logout') }}">
             @csrf

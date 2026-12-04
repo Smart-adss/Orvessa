@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class ContentBlock extends Model
 {
@@ -52,14 +52,6 @@ class ContentBlock extends Model
 
     public function imageUrl(): ?string
     {
-        if (! $this->image_path) {
-            return null;
-        }
-
-        if (str_starts_with($this->image_path, '/') || str_starts_with($this->image_path, 'http')) {
-            return $this->image_path;
-        }
-
-        return Storage::disk('public')->url($this->image_path);
+        return Media::url($this->image_path);
     }
 }

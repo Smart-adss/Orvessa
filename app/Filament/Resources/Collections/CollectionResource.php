@@ -19,6 +19,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -41,7 +42,15 @@ class CollectionResource extends Resource
             TextInput::make('name_ar')->required(),
             Textarea::make('description_en'),
             Textarea::make('description_ar'),
-            FileUpload::make('image_path')->disk('public')->directory('collections')->image(),
+            FileUpload::make('image_path')
+                ->label('Cover image')
+                ->disk('public')
+                ->directory('collections')
+                ->visibility('public')
+                ->image()
+                ->imageEditor()
+                ->imagePreviewHeight('220')
+                ->maxSize(5120),
             Select::make('products')->relationship('products', 'name_en')->multiple()->preload()->searchable(),
             Toggle::make('is_featured')->default(false),
             Toggle::make('is_active')->default(true),
@@ -53,6 +62,7 @@ class CollectionResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image_path')->disk('public')->height(40),
                 TextColumn::make('name_en')->searchable(),
                 IconColumn::make('is_featured')->boolean(),
                 IconColumn::make('is_active')->boolean(),

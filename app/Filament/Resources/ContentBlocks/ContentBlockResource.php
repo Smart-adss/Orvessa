@@ -19,6 +19,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -31,12 +32,14 @@ class ContentBlockResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
+    protected static ?string $navigationLabel = 'Homepage / Content';
+
     protected static ?string $recordTitleAttribute = 'key';
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('key')->required()->unique(ignoreRecord: true),
+            TextInput::make('key')->required()->unique(ignoreRecord: true)->helperText('Use home_hero for the homepage hero.'),
             Select::make('type')->options([
                 'hero' => 'Hero',
                 'banner' => 'Banner',
@@ -49,7 +52,16 @@ class ContentBlockResource extends Resource
             TextInput::make('cta_label_en'),
             TextInput::make('cta_label_ar'),
             TextInput::make('cta_url'),
-            FileUpload::make('image_path')->disk('public')->directory('content')->image(),
+            FileUpload::make('image_path')
+                ->label('Hero / block image')
+                ->disk('public')
+                ->directory('content')
+                ->visibility('public')
+                ->image()
+                ->imageEditor()
+                ->imagePreviewHeight('240')
+                ->maxSize(8192)
+                ->helperText('Upload from admin — storefront serves this image via storage.'),
             TextInput::make('sort_order')->numeric()->default(0),
             Toggle::make('is_active')->default(true),
         ]);
@@ -59,6 +71,7 @@ class ContentBlockResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image_path')->disk('public')->height(40),
                 TextColumn::make('key')->searchable(),
                 TextColumn::make('type'),
                 TextColumn::make('title_en'),

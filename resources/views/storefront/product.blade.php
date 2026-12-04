@@ -65,6 +65,26 @@
                 </button>
             </form>
 
+            @auth
+                @php $saved = auth()->user()->wishlistProducts()->where('product_id', $product->id)->exists(); @endphp
+                @if ($saved)
+                    <form action="{{ route('wishlist.destroy', $product->slug) }}" method="post" class="mt-3">
+                        @csrf
+                        @method('DELETE')
+                        <button class="w-full border border-taupe/50 py-3 text-[11px] uppercase tracking-nav">{{ __('Remove from wishlist') }}</button>
+                    </form>
+                @else
+                    <form action="{{ route('wishlist.store', $product->slug) }}" method="post" class="mt-3">
+                        @csrf
+                        <button class="w-full border border-espresso py-3 text-[11px] uppercase tracking-nav">{{ __('Save to wishlist') }}</button>
+                    </form>
+                @endif
+            @else
+                <p class="mt-4 text-center text-xs text-olive">
+                    <a href="{{ route('login') }}" class="underline">{{ __('Login') }}</a> {{ __('to save to wishlist') }}
+                </p>
+            @endauth
+
             @if ($product->localizedCare())
                 <div class="mt-10 border-t border-taupe/30 pt-6">
                     <p class="text-[11px] uppercase tracking-nav">{{ __('Care') }}</p>

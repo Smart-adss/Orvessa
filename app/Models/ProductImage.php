@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -31,11 +31,7 @@ class ProductImage extends Model
 
     public function url(): string
     {
-        if (str_starts_with($this->path, 'http://') || str_starts_with($this->path, 'https://') || str_starts_with($this->path, '/')) {
-            return $this->path;
-        }
-
-        return Storage::disk('public')->url($this->path);
+        return Media::url($this->path) ?? '';
     }
 
     public function localizedAlt(?string $locale = null): ?string

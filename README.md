@@ -52,36 +52,50 @@ Admin: [http://localhost:8000/admin](http://localhost:8000/admin)
 
 Demo promo: `ORVESSA10` (10% off, min 1500 EGP)
 
+## Media uploads (admin is source of truth)
+
+1. Run `php artisan storage:link` so `/storage/...` URLs work.
+2. In Filament admin, upload images on:
+   - **Products** → Gallery repeater (multi-image, reorder, primary) + optional variant swatch images
+   - **Categories** / **Collections** → Cover image
+   - **Homepage / Content** → Hero & content block images (`home_hero` key)
+3. Files are stored on the `public` disk under `storage/app/public/{products,categories,collections,content,variants}`.
+4. Storefront reads those paths via `Media::url()` / model `imageUrl()` helpers — not hard-coded assets.
+5. Seed data includes placeholder SVGs and a brand-board hero copy under `content/home-hero.jpg` so the shop works before you replace media.
+
+## Mail
+
+Order confirmation emails use the `log` mailer by default (see `.env` `MAIL_MAILER=log`). Messages are written to `storage/logs/laravel.log`. Configure SMTP when ready.
+
 ## Features
 
 **Storefront**
-- Editorial home hero, shop-by-category, featured products
-- Nav: New In, Collections, Dresses, Tailoring, Knitwear, Outerwear, Accessories
-- PLP / PDP with color swatches, sizes, ADD TO BAG
-- Cart, promo codes, COD checkout with Egyptian address fields
+- Editorial full-bleed hero (admin-managed), shop-by-category, featured products
+- PLP filters (size, color, price) + sort; search
+- PDP swatches/sizes, wishlist, related products
+- Cart, promo codes, COD checkout with Egyptian addresses + shipping zones
 - AR/EN locale switcher with RTL
-- Account register/login + order history
-- SEO meta titles/descriptions and slugs
+- Account, profile, saved addresses, order history
+- Static pages: About, Contact, Shipping & Returns, Privacy
+- Newsletter signup, branded 404
 
 **Admin (Filament)**
-- Products (variants, inventory, media)
-- Categories & collections
-- Orders + status workflow (`pending → confirmed → shipped → delivered / cancelled`)
-- Customers
-- Shipping zones/fees (Egypt)
-- Promo codes
-- Homepage / content blocks
+- Dashboard stats (orders today, revenue, pending, low stock)
+- Products (media + variants + inventory), categories, collections
+- Orders with confirm / ship / deliver / cancel actions
+- Customers, shipping zones, promo codes
+- Homepage/content blocks, static pages, newsletter subscribers
 - Store settings (locale, currency, COD)
 
 ## Brand
 
 Quiet Luxury palette: Soft Ivory `#E9E2D7`, Deep Espresso `#302A24`, Warm Taupe `#B9AA96`, Muted Olive `#77776B`, Antique Champagne `#B6A18A`.  
-Brand assets live in `public/brand/`.
+Logo assets: `public/brand/`.
 
 ## Dev notes
 
 ```bash
-npm run dev          # Vite HMR
-php artisan serve    # app server
+npm run dev
+php artisan serve
 php artisan migrate:fresh --seed
 ```

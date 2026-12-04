@@ -18,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use UnitEnum;
@@ -41,7 +42,15 @@ class CategoryResource extends Resource
             Textarea::make('description_en')->label('Description (EN)'),
             Textarea::make('description_ar')->label('Description (AR)'),
             TextInput::make('nav_key')->label('Nav key'),
-            FileUpload::make('image_path')->disk('public')->directory('categories')->image(),
+            FileUpload::make('image_path')
+                ->label('Cover image')
+                ->disk('public')
+                ->directory('categories')
+                ->visibility('public')
+                ->image()
+                ->imageEditor()
+                ->imagePreviewHeight('200')
+                ->maxSize(5120),
             TextInput::make('sort_order')->numeric()->default(0),
             Toggle::make('is_active')->default(true),
         ]);
@@ -51,6 +60,7 @@ class CategoryResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image_path')->disk('public')->label('Cover')->height(40),
                 TextColumn::make('name_en')->searchable()->sortable(),
                 TextColumn::make('slug'),
                 TextColumn::make('sort_order')->sortable(),

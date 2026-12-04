@@ -21,8 +21,11 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class ProductResource extends Resource
@@ -61,18 +64,31 @@ class ProductResource extends Resource
                 Textarea::make('meta_description_en'),
                 Textarea::make('meta_description_ar'),
             ])->columns(2)->collapsed(),
-            Section::make('Images')->schema([
+            Section::make('Gallery')->description('Upload product images from admin. First primary image is used on cards.')->schema([
                 Repeater::make('images')
                     ->relationship()
                     ->schema([
-                        FileUpload::make('path')->disk('public')->directory('products')->image()->required(),
-                        TextInput::make('alt_en'),
-                        TextInput::make('alt_ar'),
+                        FileUpload::make('path')
+                            ->label('Image')
+                            ->disk('public')
+                            ->directory('products')
+                            ->visibility('public')
+                            ->image()
+                            ->imageEditor()
+                            ->imagePreviewHeight('180')
+                            ->maxSize(5120)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                            ->required(),
+                        TextInput::make('alt_en')->label('Alt (EN)'),
+                        TextInput::make('alt_ar')->label('Alt (AR)'),
                         TextInput::make('sort_order')->numeric()->default(0),
-                        Toggle::make('is_primary'),
+                        Toggle::make('is_primary')->label('Primary'),
                     ])
+                    ->orderColumn('sort_order')
+                    ->reorderable()
+                    ->collapsible()
                     ->columns(2)
-                    ->collapsible(),
+                    ->defaultItems(1),
             ]),
             Section::make('Variants')->schema([
                 Repeater::make('variants')
@@ -82,13 +98,22 @@ class ProductResource extends Resource
                         TextInput::make('color_en'),
                         TextInput::make('color_ar'),
                         TextInput::make('color_hex')->placeholder('#302A24'),
+                        FileUpload::make('image_path')
+                            ->label('Swatch image')
+                            ->disk('public')
+                            ->directory('variants')
+                            ->visibility('public')
+                            ->image()
+                            ->imagePreviewHeight('80')
+                            ->maxSize(2048),
                         TextInput::make('size'),
                         TextInput::make('stock')->numeric()->default(0),
                         TextInput::make('price_override')->numeric(),
                         Toggle::make('is_active')->default(true),
                     ])
-                    ->columns(4)
-                    ->collapsible(),
+                    ->columns(3)
+                    ->collapsible()
+                    ->defaultItems(1),
             ]),
         ]);
     }
@@ -97,12 +122,26 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('images.path')
+                    ->label('Image')
+                    ->disk('public')
+                    ->circular(false)
+                    ->height(48)
+                    ->getStateUsing(fn (Product $record) => $record->primaryImage()?->path),
                 TextColumn::make('sku')->searchable(),
                 TextColumn::make('name_en')->searchable()->sortable(),
                 TextColumn::make('category.name_en')->label('Category'),
                 TextColumn::make('price')->money('EGP'),
+                TextColumn::make('stock')
+                    ->label('Stock')
+                    ->getStateUsing(fn (Product $record) => $record->variants()->sum('stock')),
                 IconColumn::make('is_featured')->boolean(),
                 IconColumn::make('is_active')->boolean(),
+            ])
+            ->filters([
+                Filter::make('low_stock')
+                    ->label('Low stock (< 5)')
+                    ->query(fn (Builder $query) => $query->whereHas('variants', fn (Builder $q) => $q->where('stock', '<', 5))),
             ])
             ->recordActions([EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
