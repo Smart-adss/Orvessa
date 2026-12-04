@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --color-ivory: #E9E2D7;
+    --color-cream: #F5F2ED;
+    --color-cream-alt: #F2EDE4;
+    --color-espresso: #302A24;
+    --color-taupe: #B9AA96;
+    --color-olive: #77776B;
+    --color-champagne: #B6A18A;
+    --font-display: 'Playfair Display', ui-serif, Georgia, serif;
+    --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-ivory text-espresso font-sans antialiased;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-champagne) 55%, white);
+        color: var(--color-espresso);
+    }
+}
+
+@layer utilities {
+    .font-display {
+        font-family: var(--font-display);
+    }
+
+    .tracking-brand {
+        letter-spacing: 0.35em;
+    }
+
+    .tracking-nav {
+        letter-spacing: 0.18em;
+    }
+
+    .editorial-fade {
+        animation: editorial-fade 1.1s ease both;
+    }
+
+    .editorial-rise {
+        animation: editorial-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .editorial-slow {
+        animation: editorial-slow 18s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes editorial-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes editorial-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes editorial-slow {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+}

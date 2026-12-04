@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Media;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ProductImage extends Model
+{
+    protected $fillable = [
+        'product_id',
+        'path',
+        'alt_en',
+        'alt_ar',
+        'sort_order',
+        'is_primary',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_primary' => 'boolean',
+        ];
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function url(): string
+    {
+        return Media::url($this->path) ?? '';
+    }
+
+    public function localizedAlt(?string $locale = null): ?string
+    {
+        $locale ??= app()->getLocale();
+
+        return $locale === 'ar' ? $this->alt_ar : $this->alt_en;
+    }
+}
